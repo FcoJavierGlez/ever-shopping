@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { SubproductsService } from './subproducts.service';
-import { CreateSubProductDto } from './dto/create-subproduct.dto';
-import { UpdateSubProductDto } from './dto/update-subproduct.dto';
+import { SubproductsService } from '../services/subproducts.service';
+import { CreateSubProductDto } from '../dto/subproduct/create-subproduct.dto';
+import { UpdateSubProductDto } from '../dto/subproduct/update-subproduct.dto';
 
 @Controller('subproducts')
 export class SubproductsController {

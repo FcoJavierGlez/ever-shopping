@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
-import { SubproductsService } from 'src/subproducts/subproducts.service';
-import { CreateSubProductDto } from 'src/subproducts/dto/create-subproduct.dto';
+import { SubproductsService } from 'src/products/services/subproducts.service';
+import { CreateProductDto } from '../dto/product/create-product.dto';
+import { CreateSubProductDto } from '../dto/subproduct/create-subproduct.dto';
+import { UpdateProductDto } from '../dto/product/update-product.dto';
 
 const normalize = (name: string): string => {
   return name.toLowerCase().trim().replaceAll("_", " ");

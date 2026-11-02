@@ -1,6 +1,6 @@
 import { IsArray, IsEnum, IsOptional, IsString, MinLength } from "class-validator";
-import { SubProduct } from "src/subproducts/entities/subproduct.entity";
-import { ProductCategory } from "../entities/product.entity";
+import { ProductCategory } from "src/products/entities/product.entity";
+import { SubProduct } from "src/products/entities/subproduct.entity";
 
 
 export class CreateProductDto {

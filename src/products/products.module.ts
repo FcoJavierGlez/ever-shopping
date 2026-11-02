@@ -1,22 +1,25 @@
 import { Module } from '@nestjs/common';
-import { ProductsService } from './products.service';
-import { ProductsController } from './products.controller';
+import { ProductsService } from './services/products.service';
+import { ProductsController } from './controllers/products.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity';
-import { SubProduct } from 'src/subproducts/entities/subproduct.entity';
-import { SubproductsModule } from 'src/subproducts/subproducts.module';
+import { SubProduct } from 'src/products/entities/subproduct.entity';
+import { SubproductsController } from './controllers/subproducts.controller';
+import { SubproductsService } from './services/subproducts.service';
 
 @Module({
-  controllers: [ProductsController],
-  providers: [ProductsService],
+  controllers: [ProductsController,SubproductsController],
+  providers: [ProductsService,SubproductsService],
   imports: [
     TypeOrmModule.forFeature(
       [
         Product,
         SubProduct
       ]
-    ),
-    SubproductsModule
+    )
+  ],
+  exports: [
+    ProductsModule
   ]
 })
 export class ProductsModule {}

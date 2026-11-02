@@ -1,4 +1,4 @@
-import { SubProduct } from "src/subproducts/entities/subproduct.entity";
+import { SubProduct } from "src/products/entities/subproduct.entity";
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 export enum ProductCategory {

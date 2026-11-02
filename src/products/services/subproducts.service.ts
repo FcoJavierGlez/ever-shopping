@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateSubProductDto } from './dto/create-subproduct.dto';
-import { UpdateSubProductDto } from './dto/update-subproduct.dto';
+import { CreateSubProductDto } from '../dto/subproduct/create-subproduct.dto';
+import { UpdateSubProductDto } from '../dto/subproduct/update-subproduct.dto';
 
 @Injectable()
 export class SubproductsService {

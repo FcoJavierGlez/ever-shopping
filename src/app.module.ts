@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductsModule } from './products/products.module';
-import { SubproductsModule } from './subproducts/subproducts.module';
 
 @Module({
   imports: [
@@ -17,8 +16,7 @@ import { SubproductsModule } from './subproducts/subproducts.module';
       autoLoadEntities: true,
       synchronize: Boolean(process.env.SYNCHRONIZE),
     }),
-    ProductsModule,
-    SubproductsModule
+    ProductsModule
   ],
 })
 export class AppModule {}
