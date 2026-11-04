@@ -1,7 +1,8 @@
 import { Product } from "src/products/entities/product.entity";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
 
 @Entity()
+@Unique(['product', 'model', 'color'])
 export class SubProduct {
     @PrimaryGeneratedColumn('uuid')
     id!: string;
@@ -9,22 +10,35 @@ export class SubProduct {
     @ManyToOne(
         () => Product,
         (product) => product.subProducts,
-        { onDelete: "CASCADE" }
+        { 
+            onDelete: "CASCADE",
+            nullable: false,
+            orphanedRowAction: 'disable'
+        }
     )
     @JoinColumn({ name: 'productId' })
     product?: Product;
 
     @Column({
         type: 'text',
-        default: 'standard'
+        default: null,
+        nullable: true
     })
-    model?: string;
+    model?: string | null;
 
     @Column({
         type: 'text',
-        default: 'standard'
+        default: null,
+        nullable: true
     })
-    color?: string;
+    color?: string | null;
+
+    //Información adicional campo -> valor
+    // @Column('text', {
+    //     array: true,
+    //     default: []
+    // })
+    // details?: string[];
 
     @Column({
         type: 'int',
@@ -57,4 +71,27 @@ export class SubProduct {
 
     @Column('timestamp')
     updatedBy?: Date;
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    normalizeModel() {
+        this.model = (this.model == '' || this.model == undefined || this.model == null) ? null : this.model;
+    }
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    normalizeColor() {
+        this.color = (this.color == '' || this.color == undefined || this.color == null) ? null : this.color;
+    }
+
+    @BeforeInsert()
+    createDate() {
+        this.createdBy = new Date();
+        this.updatedBy = new Date();
+    }
+
+    @BeforeUpdate()
+    updateDate() {
+        this.updatedBy = new Date();
+    }
 }

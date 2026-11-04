@@ -1,55 +1,186 @@
-import { Injectable } from '@nestjs/common';
-import { SubproductsService } from 'src/products/services/subproducts.service';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from '../dto/product/create-product.dto';
-import { CreateSubProductDto } from '../dto/subproduct/create-subproduct.dto';
 import { UpdateProductDto } from '../dto/product/update-product.dto';
-
-const normalize = (name: string): string => {
-  return name.toLowerCase().trim().replaceAll("_", " ");
-}
-
-const setTags = (tags: string[]): string [] => {
-  const newTags = new Set(tags);
-  return [...newTags];
-}
+import { InjectRepository } from '@nestjs/typeorm';
+import { Product } from '../entities/product.entity';
+import { ArrayOverlap, Not, Repository } from 'typeorm';
+import { Suggest } from '../controllers/products.controller';
+import { HandleError } from 'src/lib/handle-error.class';
 
 @Injectable()
 export class ProductsService {
-
-  constructor(
-    private readonly subProduct: SubproductsService
-  ) {}
+    constructor(
+        @InjectRepository(Product)
+        private readonly productRepository: Repository<Product>
+    ) {}
   
-  create(createProductDto: CreateProductDto) {
-    const { subProducts: subProductos, ...producto } = createProductDto;
-    const newProduct = {
-      ...producto,
-      name: normalize(producto.name),
-      tags: setTags([
-        normalize(producto.name),
-        ...(producto?.tags?.map( t => t.toLowerCase() ) ?? []),
-        normalize(producto.brand),
-      ])
+    /**
+     * Crea un lote de productos
+     * 
+     * @param createProductsDto Conjuto de productos a insertar en la base de datos (Se espera recibir siempre un array)
+     * @returns Product[]
+     */
+    async create(createProductsDto: CreateProductDto[]) {
+        // const newProducts = createProductsDto.map( e => normalizeCreateProduct(e) );
+
+        try {
+            const product = await this.productRepository.create(createProductsDto);
+            await this.productRepository.save(product);
+
+            return product;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
     }
-    console.log(newProduct);
-    //Añadir ID producto a los subproductos
-    this.subProduct.createAll(subProductos as CreateSubProductDto[]);
-    return 'This action adds a new product';
-  }
 
-  findAll() {
-    return `This action returns all products`;
-  }
+    /**
+     * Devuelve una lista con todos los productos
+     * 
+     * @returns Product[]
+     */
+    async findAll() {
+        //Pendiente paginación
+        try {
+            const products = await this.productRepository.find();
+            return products;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
 
-  findOne(id: number) {
-    return `This action returns a #${id} product`;
-  }
+    /**
+     * Busqueda de productos que coincidan en título, tag o contenido en la descripción
+     * 
+     * @param search String con la búsqueda realizada
+     * @returns 
+     */
+    async findBySearch(search: string) {
+        const searchTerm = search.trim().replaceAll("*","");
+        try {
+            const product = await this.productRepository
+                                .createQueryBuilder('product')
+                                .where( `product.title ILIKE :search`, { search: `%${searchTerm}%` } )
+                                .orWhere(
+                                    `
+                                        EXISTS (
+                                            SELECT 1
+                                            FROM unnest(product.description) AS description
+                                            WHERE description ILIKE :search
+                                        )
+                                    `
+                                )
+                                .orWhere(
+                                    `
+                                        EXISTS (
+                                            SELECT 1
+                                            FROM unnest(product.tags) AS tag
+                                            WHERE tag ILIKE :search
+                                        )
+                                    `
+                                )
+                                .getMany()
+            return product;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
-  }
+    /**
+     * Devuelve un producto buscado por su ID
+     * 
+     * @param id ID del producto
+     * @returns Product
+     */
+    async findOneById(id: string) {
+        try {
+            const product = await this.productRepository.findOne( 
+                {
+                    where: {
+                        id
+                    },
+                    relations: {
+                        subProducts: true
+                    }
+                }
+            );
+            return product;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} product`;
-  }
+    /**
+     * Devuelve una lista de productos sugereridos a partir del array de tags de un producto concreto 
+     * así como su ID para evitar sugerir el producto mismo del que se recibe el array de tags
+     * 
+     * @param suggest Objeto que contiene el id del producto y el array de tags { id: string; tags: string[]; }
+     * @returns Product[]
+     */
+    async suggestions(suggest: Suggest) {
+        const { id, tags } = suggest;
+        try {
+            const product = await this.productRepository.find( 
+                {
+                    where: {
+                        id: Not( id ),
+                        tags: ArrayOverlap( tags )
+                    },
+                    take: 30,
+                }
+                
+            );
+            return product;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
+
+    /**
+     * Actualización de un producto
+     * 
+     * @param id ID del producto a actualizar
+     * @param updateProductDto Datos del producto
+     * @returns Product
+     */
+    async update(id: string, updateProductDto: UpdateProductDto) {
+        const { subProducts, ...rest } = updateProductDto;
+        
+        const productUpdated = await this.productRepository.preload(
+            {
+                ...rest,
+                id: id
+            }
+        );
+
+        if (!productUpdated) throw new NotFoundException(`Product with id '${id}' not found`);
+
+        try {
+            const result = await this.productRepository.save( productUpdated );
+
+            return result;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
+
+    /**
+     * Elimina un producto y todos los subproductos asociados
+     * 
+     * @param id ID del producto a eliminar
+     * @returns Product
+     */
+    async remove(id: string) {
+        const product = await this.productRepository.findOneBy( { id } );
+
+        if (!product) 
+            throw new NotFoundException(`Product with id ${id} not found`);
+
+        try {
+            await this.productRepository.delete( { id: id } );
+
+            return product;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
 }

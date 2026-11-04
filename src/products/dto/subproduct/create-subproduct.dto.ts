@@ -1,4 +1,4 @@
-import { IsArray, IsDecimal, IsInt, IsOptional, IsPositive, IsString, Min, MinLength } from "class-validator";
+import { IsArray, IsDecimal, IsInt, IsNumber, IsOptional, IsString, Min, MinLength } from "class-validator";
 import { Product } from "src/products/entities/product.entity";
 
 
@@ -16,11 +16,18 @@ export class CreateSubProductDto {
     @MinLength(3)
     color!: string;
 
+    // @IsString( { each: true } )
+    // @IsArray()
+    // @IsOptional()
+    // details?: string[];
+
     @IsInt()
     @Min(0)
     stock!: number;
 
-    @IsDecimal()
+    @IsNumber({
+        maxDecimalPlaces: 2
+    })
     @Min(0)
     price!: number;
 

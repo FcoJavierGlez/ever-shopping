@@ -11,6 +11,7 @@ export class CreateProductDto {
 
     @IsString()
     @MinLength(3)
+    
     name!: string;
     
     @IsString()
