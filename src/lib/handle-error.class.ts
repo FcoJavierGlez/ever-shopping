@@ -3,7 +3,7 @@ import { BadRequestException, Injectable, InternalServerErrorException } from "@
 @Injectable()
 export class HandleError {
 
-    static handleDBExceptions(error: any) {
+    static handleDBExceptions(error: any): never {
         console.log(error);
 
         switch(error.code) {
