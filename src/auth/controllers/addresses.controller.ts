@@ -2,33 +2,56 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { AddressesService } from '../services/addresses.service';
 import { CreateAddressDto } from '../dto/address/create-address.dto';
 import { UpdateAddressDto } from '../dto/address/update-address.dto';
+import { Auth, GetUser } from '../decorators';
+import { Profile, User } from '../entities/user.entity';
 
 @Controller('addresses')
 export class AddressesController {
-  constructor(private readonly addressesService: AddressesService) {}
+    constructor(private readonly addressesService: AddressesService) {}
 
-  @Post()
-  create(@Body() createAddressDto: CreateAddressDto) {
-    return this.addressesService.create(createAddressDto);
-  }
+    @Post()
+    @Auth( Profile.USER )
+    create(
+        @Body() createAddressDto: CreateAddressDto,
+        @GetUser() user: User
+    ) {
+        return this.addressesService.create(createAddressDto, user);
+    }
 
-  @Get()
-  findAll() {
-    return this.addressesService.findAll();
-  }
+    @Get('all/')
+    @Auth( Profile.USER )
+    findAll(
+        @GetUser() user: User
+    ) {
+        return this.addressesService.findAll(user);
+    }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.addressesService.findOne(+id);
-  }
+    @Get(':id')
+    @Auth( Profile.USER )
+    findOne(
+        @Param('id') id: string,
+        @GetUser() user: User
+    ) {
+        return this.addressesService.findOne(id, user);
+    }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAddressDto: UpdateAddressDto) {
-    return this.addressesService.update(+id, updateAddressDto);
-  }
+    @Patch(':id')
+    @Auth( Profile.USER )
+    update(
+        @Param('id') id: string, 
+        @Body() updateAddressDto: UpdateAddressDto,
+        @GetUser() user: User
+    ) {
+        console.log(user)
+        return this.addressesService.update(id, updateAddressDto, user);
+    }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.addressesService.remove(+id);
-  }
+    @Delete(':id')
+    @Auth( Profile.USER )
+    remove(
+        @Param('id') id: string,
+        @GetUser() user: User
+    ) {
+        return this.addressesService.remove(id, user);
+    }
 }

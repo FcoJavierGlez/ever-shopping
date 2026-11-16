@@ -1,4 +1,4 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
 import { User } from "./user.entity";
 
 @Entity()
@@ -49,7 +49,7 @@ export class Address {
     @Column('text')
     address_1!: string;
 
-    @Column('text')
+    @Column( 'text', {default: null} )
     address_2?: string;
 
     @Column('text')
@@ -60,4 +60,15 @@ export class Address {
 
     @Column('timestamp')
     updatedAt!: Date;
+
+    @BeforeInsert()
+    createDate() {
+        this.createdAt = new Date();
+        this.updatedAt = new Date();
+    }
+
+    @BeforeUpdate()
+    updateDate() {
+        this.updatedAt = new Date();
+    }
 }
