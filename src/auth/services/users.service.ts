@@ -10,8 +10,6 @@ import { HandleError } from 'src/lib/handle-error.class';
 import { ActivateUserService } from './activate-user.service';
 import { Encrypter } from 'src/lib/encripter.class';
 import { JwtPayload } from '../interfaces/jwt-payload.interface';
-import { profile } from 'node:console';
-import { threadCpuUsage } from 'node:process';
 
 
 @Injectable()
@@ -83,6 +81,8 @@ export class UsersService {
 
             if ( user.status != "Active" )
                 throw new UnauthorizedException("User is inactive")
+
+            await this.userRepository.update( user.id, { lastConnection: new Date() } )
 
             return {
                 name: user.name,

@@ -1,6 +1,7 @@
 import { IsArray, IsDate, IsEmail, IsEnum, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from "class-validator";
 import { Address } from "src/auth/entities/address.entity";
 import { Gender, Profile, UserStatus } from "src/auth/entities/user.entity";
+import { IsNull } from "typeorm";
 
 export class CreateUserDto {
 
@@ -36,7 +37,7 @@ export class CreateUserDto {
 
     @IsEnum(Gender)
     @IsOptional()
-    gender?: Gender;
+    gender?: Gender | null;
 
     @IsEnum( Profile, { each: true } )
     @IsOptional()
@@ -45,7 +46,7 @@ export class CreateUserDto {
 
     @IsDate()
     @IsOptional()
-    birthday?: Date;
+    birthday?: Date | null;
 
     @IsDate()
     @IsOptional()
