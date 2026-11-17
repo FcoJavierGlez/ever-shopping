@@ -1,4 +1,5 @@
 import * as crypto from "node:crypto";
+import { createHmac } from "node:crypto";
 
 export class Encrypter {
 
@@ -20,6 +21,14 @@ export class Encrypter {
         const decrypted = Buffer.concat([decipher.update(encryptedText), decipher.final()]);
 
         return decrypted.toString('utf8');
+    }
+
+    static generateHash(cardNumber: string): string {
+        const normalizedNumber = cardNumber.replace(/\D/g, '');
+
+        return createHmac('sha256',process.env.CARD_HASH_SECRET ?? "")
+                .update(normalizedNumber)
+                .digest('hex');
     }
 
 }

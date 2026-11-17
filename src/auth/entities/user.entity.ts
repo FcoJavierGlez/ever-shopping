@@ -2,6 +2,7 @@ import { Encrypter } from "src/lib/encripter.class";
 import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Address } from "./address.entity";
 import { ActivateUser } from "./activate-user.entity";
+import { Card } from "./card.entity";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -92,12 +93,12 @@ export class User {
     )
     addresses?: Address[];
 
-    // @OneToMany(
-    //     () => Card,
-    //     card => card.user, 
-    //     { cascade: ['insert', 'update'] }
-    // )
-    // cards?: Card[];
+    @OneToMany(
+        () => Card,
+        card => card.user, 
+        { cascade: ['insert', 'update'] }
+    )
+    cards?: Card[];
 
     //ProductsOpinion       1:N
     //SubProductsFavorites  1:N
