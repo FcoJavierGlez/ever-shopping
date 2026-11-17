@@ -56,7 +56,7 @@ export class AddressesService {
      * Devuelve la lista de direcciones de un usuario autenticado
      * 
      * @param user Usuario autenticado
-     * @returns 
+     * @returns Lista de direcciones
      */
     async findAll(user: User) {
         try {
@@ -97,7 +97,7 @@ export class AddressesService {
     }
 
     /**
-     * Actualzia una dirección por un usuario propietario
+     * Actualiza una dirección por un usuario propietario
      * 
      * @param id ID de la dirección que se desa actualizar
      * @param updateAddressDto Data actualizada de la dirección
