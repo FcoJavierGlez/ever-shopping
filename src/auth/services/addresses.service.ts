@@ -35,12 +35,15 @@ export class AddressesService {
                         );
                     }
 
-                    const address = manager.create(Address, {
-                        ...createAddressDto,
-                        user
-                    });
+                    const createdAddress = manager.create(
+                        Address, 
+                        {
+                            ...createAddressDto,
+                            user
+                        }
+                    );
 
-                    return manager.save(Address, address);
+                    return await manager.save(Address, createdAddress);
                 }
             );
             return address;
@@ -124,7 +127,10 @@ export class AddressesService {
                             id,
                             user: { id: user.id }
                         },
-                        updateAddressDto
+                        {
+                            ...updateAddressDto,
+                            updatedAt: new Date()
+                        }
                     );
 
                     return await manager.findOneBy(
