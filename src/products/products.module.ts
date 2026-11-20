@@ -6,6 +6,7 @@ import { Product } from './entities/product.entity';
 import { SubProduct } from 'src/products/entities/subproduct.entity';
 import { SubproductsController } from './controllers/subproducts.controller';
 import { SubproductsService } from './services/subproducts.service';
+import { AuthModule } from 'src/auth/auth.module';
 
 @Module({
   controllers: [ProductsController,SubproductsController],
@@ -16,7 +17,8 @@ import { SubproductsService } from './services/subproducts.service';
         Product,
         SubProduct
       ]
-    )
+    ),
+    AuthModule
   ],
   exports: [
     ProductsModule

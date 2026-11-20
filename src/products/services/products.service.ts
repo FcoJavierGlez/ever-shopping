@@ -3,7 +3,7 @@ import { CreateProductDto } from '../dto/product/create-product.dto';
 import { UpdateProductDto } from '../dto/product/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from '../entities/product.entity';
-import { ArrayOverlap, Not, Repository } from 'typeorm';
+import { ArrayOverlap, Between, MoreThanOrEqual, Not, Repository } from 'typeorm';
 import { Suggest } from '../controllers/products.controller';
 import { HandleError } from 'src/lib/handle-error.class';
 
@@ -42,6 +42,39 @@ export class ProductsService {
         //Pendiente paginación
         try {
             const products = await this.productRepository.find();
+            return products;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
+
+    /**
+     * Devuelve una lista con todos los productos que tengan un discuento min o max al buscado
+     * 
+     * @param amount El total del descuento
+     * @param discountMax Si la cifra del descuento es el tope máximo
+     * @returns Product[]
+     */
+    async findByDiscount(amount: number, discountMax: boolean = false) {
+        //Pendiente paginación
+        try {
+            const products = await this.productRepository.find(
+                {
+                    where: {
+                        subProducts: {
+                            discount: discountMax ? Between(1, amount) : MoreThanOrEqual(amount)
+                        }
+                    },
+                    relations: {
+                        subProducts: true
+                    },
+                    order: {
+                        subProducts: {
+                            discount: 'DESC'
+                        }
+                    }
+                }
+            );
             return products;
         } catch (error) {
             HandleError.handleDBExceptions(error);
