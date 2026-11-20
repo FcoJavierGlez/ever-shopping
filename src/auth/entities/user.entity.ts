@@ -3,6 +3,7 @@ import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, OneToOne, Primar
 import { Address } from "./address.entity";
 import { ActivateUser } from "./activate-user.entity";
 import { Card } from "./card.entity";
+import { Favorite } from "src/favorites/entities/favorite.entity";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -100,8 +101,13 @@ export class User {
     )
     cards?: Card[];
 
+    @OneToMany(
+        () => Favorite, 
+        favorite => favorite.user
+    )
+    favorites?: Favorite[];
+
     //ProductsOpinion       1:N
-    //SubProductsFavorites  1:N
     //Carts                 1:1
     //Orders                1:N
 

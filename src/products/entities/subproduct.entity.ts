@@ -1,5 +1,6 @@
+import { Favorite } from "src/favorites/entities/favorite.entity";
 import { Product } from "src/products/entities/product.entity";
-import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Unique } from "typeorm";
 
 @Entity()
 @Unique(['product', 'model', 'color'])
@@ -65,6 +66,12 @@ export class SubProduct {
         default: []
     })
     images?: string[];
+
+    @OneToMany(
+        () => Favorite, 
+        favorite => favorite.subProduct
+    )
+    favorites?: Favorite[];
 
     @Column('timestamp')
     createdBy?: Date;
