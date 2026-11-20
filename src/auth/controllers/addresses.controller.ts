@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
 import { AddressesService } from '../services/addresses.service';
 import { CreateAddressDto } from '../dto/address/create-address.dto';
 import { UpdateAddressDto } from '../dto/address/update-address.dto';
@@ -29,7 +29,7 @@ export class AddressesController {
     @Get(':id')
     @Auth( Profile.USER )
     findOne(
-        @Param('id') id: string,
+        @Param('id', ParseUUIDPipe) id: string,
         @GetUser() user: User
     ) {
         return this.addressesService.findOne(id, user);
@@ -38,7 +38,7 @@ export class AddressesController {
     @Patch(':id')
     @Auth( Profile.USER )
     update(
-        @Param('id') id: string, 
+        @Param('id', ParseUUIDPipe) id: string, 
         @Body() updateAddressDto: UpdateAddressDto,
         @GetUser() user: User
     ) {
@@ -49,7 +49,7 @@ export class AddressesController {
     @Delete(':id')
     @Auth( Profile.USER )
     remove(
-        @Param('id') id: string,
+        @Param('id', ParseUUIDPipe) id: string,
         @GetUser() user: User
     ) {
         return this.addressesService.remove(id, user);

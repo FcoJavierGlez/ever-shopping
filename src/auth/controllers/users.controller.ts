@@ -1,11 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe, UseGuards, Req, Headers, SetMetadata, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, ParseUUIDPipe,UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../services/users.service';
-import { CreateUserDto, UpdateUserDto, LoginUserDto } from '../dto';
-import { AuthGuard } from '@nestjs/passport';
+import { UpdateUserDto } from '../dto';
 import { Profile, User, UserStatus } from '../entities/user.entity';
-import { IncomingHttpHeaders } from 'http';
-import { UserRoleGuard } from '../guards/user-role.guard';
-import { Auth, GetUser, RawHeaders, RoleProtected, Status } from '../decorators';
+import { Auth, GetUser } from '../decorators';
 
 @Controller('users')
 export class UsersController {
@@ -30,7 +27,7 @@ export class UsersController {
     @Get(':id')
     @Auth( Profile.USER )
     findOne(
-        @Param('id') id: string,
+        @Param('id', ParseUUIDPipe) id: string,
         @GetUser() user: User
     ) {
         if ( user.id == id || user.profile?.includes( Profile.ADMIN ) )
@@ -50,7 +47,7 @@ export class UsersController {
     @Patch(':id')
     @Auth( Profile.USER )
     update(
-        @Param('id') id: string, 
+        @Param('id', ParseUUIDPipe) id: string, 
         @GetUser() user: User,
         @Body() updateUserDto: UpdateUserDto
     ) {
@@ -60,7 +57,7 @@ export class UsersController {
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
+    remove(@Param('id', ParseUUIDPipe) id: string) {
         //return this.usersService.remove(id);
         return 'Pending to do';
     }
