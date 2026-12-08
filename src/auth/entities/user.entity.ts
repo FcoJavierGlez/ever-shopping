@@ -1,9 +1,10 @@
 import { Encrypter } from "src/lib/encripter.class";
-import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Address } from "./address.entity";
 import { ActivateUser } from "./activate-user.entity";
 import { Card } from "./card.entity";
 import { Favorite } from "src/favorites/entities/favorite.entity";
+import { Cart } from "src/carts/entities/cart/cart.entity";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -107,8 +108,13 @@ export class User {
     )
     favorites?: Favorite[];
 
+    @OneToOne(
+        () => Cart,
+        cart => cart.user
+    )
+    cart?: Cart;
+
     //ProductsOpinion       1:N
-    //Carts                 1:1
     //Orders                1:N
 
     @Column('timestamp')

@@ -1,3 +1,4 @@
+import { ItemsCart } from "src/carts/entities/items-cart/items-cart.entity";
 import { Favorite } from "src/favorites/entities/favorite.entity";
 import { Product } from "src/products/entities/product.entity";
 import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Unique } from "typeorm";
@@ -72,6 +73,12 @@ export class SubProduct {
         favorite => favorite.subProduct
     )
     favorites?: Favorite[];
+
+    @OneToMany(
+        () => ItemsCart, 
+        itemCart => itemCart.subProduct
+    )
+    itemCart?: ItemsCart[];
 
     @Column('timestamp')
     createdBy?: Date;
