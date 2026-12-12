@@ -5,6 +5,7 @@ import { ActivateUser } from "./activate-user.entity";
 import { Card } from "./card.entity";
 import { Favorite } from "src/favorites/entities/favorite.entity";
 import { Cart } from "src/carts/entities/cart/cart.entity";
+import { Order } from "src/orders/entities/order.entity";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -114,8 +115,13 @@ export class User {
     )
     cart?: Cart;
 
+    @OneToOne(
+        () => Order,
+        order => order.user
+    )
+    orders?: Order;
+
     //ProductsOpinion       1:N
-    //Orders                1:N
 
     @Column('timestamp')
     createdAt!: Date;
