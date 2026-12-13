@@ -115,11 +115,11 @@ export class User {
     )
     cart?: Cart;
 
-    @OneToOne(
+    @OneToMany(
         () => Order,
         order => order.user
     )
-    orders?: Order;
+    orders?: Order[];
 
     //ProductsOpinion       1:N
 
