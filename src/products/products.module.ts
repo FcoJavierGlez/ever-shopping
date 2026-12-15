@@ -21,7 +21,7 @@ import { AuthModule } from 'src/auth/auth.module';
     AuthModule
   ],
   exports: [
-    ProductsModule,
+    ProductsService,
     SubproductsService
   ]
 })

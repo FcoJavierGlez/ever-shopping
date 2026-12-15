@@ -6,6 +6,7 @@ import { Card } from "./card.entity";
 import { Favorite } from "src/favorites/entities/favorite.entity";
 import { Cart } from "src/carts/entities/cart/cart.entity";
 import { Order } from "src/orders/entities/order.entity";
+import { Review } from "src/reviews/entities/review.entity";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -121,7 +122,11 @@ export class User {
     )
     orders?: Order[];
 
-    //ProductsOpinion       1:N
+    @OneToMany(
+        () => Review,
+        review => review.user
+    )
+    reviews?: Review[];
 
     @Column('timestamp')
     createdAt!: Date;

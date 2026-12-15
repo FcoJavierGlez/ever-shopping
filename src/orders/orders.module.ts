@@ -11,16 +11,16 @@ import { OrderItemsService } from './services/order-items.service';
   controllers: [OrdersController],
   providers: [OrdersService, OrderItemsService],
   imports: [
-        TypeOrmModule.forFeature(
-          [
-            Order,
-            OrderItem
-          ]
-        ),
-        AuthModule
-      ],
-      exports: [
-        OrdersService,
+    TypeOrmModule.forFeature(
+      [
+        Order,
+        OrderItem
       ]
+    ),
+    AuthModule
+  ],
+  exports: [
+    OrdersService,
+  ]
 })
 export class OrdersModule {}

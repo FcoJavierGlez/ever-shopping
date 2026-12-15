@@ -1,4 +1,5 @@
 import { SubProduct } from "src/products/entities/subproduct.entity";
+import { Review } from "src/reviews/entities/review.entity";
 import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 export enum ProductCategory {
@@ -87,6 +88,13 @@ export class Product {
         { cascade: ['insert', 'update'] } //true
     )
     subProducts?: SubProduct[];
+
+    @OneToMany(
+        () => Review,
+        review => review.product, 
+        { cascade: ['insert', 'update'] } //true
+    )
+    reviews?: Review[];
 
     @BeforeInsert()
     @BeforeUpdate()

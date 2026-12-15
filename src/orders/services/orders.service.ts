@@ -293,6 +293,34 @@ export class OrdersService {
         }
     }
 
+    /**
+     * Comprueba si el usuario ha comprado el producto cuyo ID es pasado por parámetro
+     * 
+     * @param user User que debería haber realizado la compra
+     * @param productID ID del producto
+     * @returns 
+     */
+    async checkProductBoughtByUser(user: User, productID: string) {
+        try {
+            const check = await this.orderRepository.findOne(
+                {
+                    where: {
+                        user: { id: user.id },
+                        items: {
+                            subProduct: {
+                                product: { id: productID }
+                            }
+                        }
+                    }
+                }
+            );
+
+            return check;
+        } catch (error) {
+            HandleError.handleDBExceptions(error);
+        }
+    }
+
     // update(id: number, updateOrderDto: UpdateOrderDto) {
     //     return `This action updates a #${id} order`;
     // }
