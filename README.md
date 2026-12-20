@@ -18,8 +18,18 @@ Ever-Shopping es la demo de un E-commerce API-REST realizado con NestJS, Docker,
 
 
 ## Author:
-* [Portfolio - FcoJavierGlez](https://fjgonzalez.dev/)
-* [LinkdIn - FcoJavierGlez](https://www.linkedin.com/in/fjgonzalez-developer/)
+<ul>
+  <li>
+    <a href="https://fjgonzalez.dev/" target="_blank" rel="noopener noreferrer">
+      Portfolio - FcoJavierGlez
+    </a>
+  </li>
+  <li>
+    <a href="https://www.linkedin.com/in/fjgonzalez-developer/" target="_blank" rel="noopener noreferrer">
+      LinkdIn - FcoJavierGlez
+    </a>
+  </li>
+</ul>
 
 
 ## Instalación:
