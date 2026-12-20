@@ -1,7 +1,11 @@
+import { IsString } from 'class-validator';
 import { Controller, Get, Post, Param, ParseUUIDPipe } from '@nestjs/common';
 import { FavoritesService } from './favorites.service';
 import { Auth, GetUser } from 'src/auth/decorators';
 import { Profile, User } from 'src/auth/entities/user.entity';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Favorite } from './entities/favorite.entity';
+import { CreateFavoriteDto } from './dto/create-favorite.dto';
 
 @Controller('favorites')
 export class FavoritesController {
@@ -12,6 +16,14 @@ export class FavoritesController {
 
     @Post(':id')
     @Auth( Profile.USER )
+
+    @ApiOperation({
+        summary: 'Agrega o elimina un producto de la lista de favoritos',
+        description: 'Agrega o elimina un producto de la lista de favoritos. (Requiere autenticación mediante token JWT y autorización con perfil "User")',
+    })
+    @ApiResponse( { status: 201, description: 'Toggle product from the favorite list', type: Favorite } )
+    @ApiBearerAuth()
+    
     toggle(
         @Param('id', ParseUUIDPipe) id: string,
         @GetUser() user: User
@@ -21,11 +33,20 @@ export class FavoritesController {
     
     @Get()
     @Auth( Profile.USER )
+
+    @ApiOperation({
+        summary: 'Obtiene la lista de favoritos',
+        description: 'Obtiene la lista de favoritos. (Requiere autenticación mediante token JWT y autorización con perfil "User")',
+    })
+    @ApiResponse( { status: 201, description: 'Get favorite list', type: [Favorite] } )
+    @ApiBearerAuth()
+
     findAll(
         @GetUser() user: User
     ) {
         return this.favoritesService.findAllFavoritesByUser(user);
     }
+
 
     /**
      * Devuelve los IDs de los subproductos que pertenecen al producto pasado por ID 
@@ -39,6 +60,25 @@ export class FavoritesController {
      */
     @Get('product/:productId')
     @Auth( Profile.USER )
+
+    @ApiOperation({
+        summary: 'Devuelve los IDs de los subproductos que pertenecen a un producto y que hayan sido añadidos a favoritos',
+        description: 'Devuelve los IDs de los subproductos que pertenecen a un producto y que hayan sido añadidos a favoritos. (Requiere autenticación mediante token JWT y autorización con perfil "User")',
+    })
+    @ApiResponse( 
+        { 
+            status: 201, 
+            description: 'Get subproducts ID from product that were added to favorite list', 
+            type: 'string',
+            isArray: true,
+            example: [
+                'cee8a557-ee12-438c-b503-c00b078bc44f',
+                'f0fc6265-030f-4d6c-9384-36fb0fbc67fb',
+                'e2786268-166f-4047-88de-146e34379230'
+            ]
+        })
+    @ApiBearerAuth()
+
     findOne(
         @Param('productId', ParseUUIDPipe) productId: string,
         @GetUser() user: User

@@ -2,9 +2,22 @@
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
 
-# Ever-Shopping API
 
-Ever-Shopping es la demo de una API-REST de un E-commerce.
+![Version](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/USUARIO/REPOSITORIO/main/package.json&query=$.version&label=version&color=blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?logo=jsonwebtokens&logoColor=white)
+![Nodemailer](https://img.shields.io/badge/Nodemailer-22A8E0?logo=minutemailer&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-85EA2D?logo=swagger&logoColor=black)
+
+
+# Ever-Shopping API
+Ever-Shopping es la demo de un E-commerce API-REST realizado con NestJS, Docker, PostgreSQL, JWT, NodeMailer y documentado con Swagger.
+
+
+## Author: [Francisco Javier González Sabariego](https://fcojavierglez.github.io/portfolio/)
 
 
 ## Instalación:
@@ -24,3 +37,20 @@ docker-compose up -d
 ```
 npm run start:dev
 ```
+
+## Endpoints de la API
+
+Para ver la documentación de los endpoints en el navegador hay que acceder a la ruta ```*/api/``` que, en caso de ejecutarse en local, por defecto es ```http://localhost:3000/api/```
+
+### Lista de los endpoints
+
+![Captura de pantalla](assets/images/endpoints_1.png)
+![Captura de pantalla](assets/images/endpoints_2.png)
+![Captura de pantalla](assets/images/endpoints_3.png)
+
+
+### Ejemplo de datos recibidos o enviados por la API
+
+![Captura de pantalla](assets/images/endpoints_4.png)
+![Captura de pantalla](assets/images/endpoints_5.png)
+![Captura de pantalla](assets/images/endpoints_6.png)

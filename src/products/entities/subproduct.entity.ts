@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ItemsCart } from "src/carts/entities/items-cart/items-cart.entity";
 import { Favorite } from "src/favorites/entities/favorite.entity";
 import { OrderItem } from "src/orders/entities/order-item.entity";
@@ -7,6 +8,13 @@ import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, OneT
 @Entity()
 @Unique(['product', 'model', 'color'])
 export class SubProduct {
+
+    @ApiProperty(
+        {
+            type: String,
+            example: "550e8400-e29b-41d4-a716-446655440000"
+        }
+    )
     @PrimaryGeneratedColumn('uuid')
     id!: string;
     
@@ -22,6 +30,12 @@ export class SubProduct {
     @JoinColumn({ name: 'productId' })
     product?: Product;
 
+    @ApiPropertyOptional({
+        type: String,
+        example: "Tapa dura",
+        nullable: true,
+        default: null
+    })
     @Column({
         type: 'text',
         default: null,
@@ -29,6 +43,12 @@ export class SubProduct {
     })
     model?: string | null;
 
+    @ApiPropertyOptional({
+        type: String,
+        example: null,
+        nullable: true,
+        default: null
+    })
     @Column({
         type: 'text',
         default: null,
@@ -36,19 +56,20 @@ export class SubProduct {
     })
     color?: string | null;
 
-    //Información adicional campo -> valor
-    // @Column('text', {
-    //     array: true,
-    //     default: []
-    // })
-    // details?: string[];
-
+    @ApiProperty({
+        type: Number,
+        example: 48
+    })
     @Column({
         type: 'int',
-        default: 0
+        default: 0,
     })
     stock?: number;
 
+    @ApiProperty({
+        type: Number,
+        example: 24.95
+    })
     @Column({
         type: 'decimal',
         precision: 6,
@@ -57,12 +78,28 @@ export class SubProduct {
     })
     price?: number;
 
+    @ApiPropertyOptional({
+        type: Number,
+        minimum: 0,
+        maximum: 100,
+        example: 5
+    })
     @Column({
         type: 'int',
         default: 0
     })
     discount?: number;
 
+    @ApiPropertyOptional({
+        type: [String],
+        example: [
+            "6546514845649685456.jpg",
+            "6549849814654165465.jpg",
+            "8776510987146051651.jpg",
+            "6546501490865416574.jpg"
+        ],
+        default: []
+    })
     @Column('text', {
         array: true,
         default: []
@@ -95,14 +132,11 @@ export class SubProduct {
 
     @BeforeInsert()
     @BeforeUpdate()
-    normalizeModel() {
+    normalizeSubProduct() {
         this.model = (this.model == '' || this.model == undefined || this.model == null) ? null : this.model;
-    }
-
-    @BeforeInsert()
-    @BeforeUpdate()
-    normalizeColor() {
         this.color = (this.color == '' || this.color == undefined || this.color == null) ? null : this.color;
+        this.discount = (this.discount == undefined || this.discount == null) ? 0 : this.discount;
+        this.images = (this.images?.length == 0 || this.images == undefined || this.images == null) ? [] : this.images;
     }
 
     @BeforeInsert()

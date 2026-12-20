@@ -74,6 +74,7 @@ export class CardsService {
                     return await manager.save(Card, createdCard);
                 }
             );
+            
             return this.formatCard(user, card);
         } catch (error) {
             HandleError.handleDBExceptions(error);

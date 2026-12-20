@@ -6,22 +6,6 @@ import { SubProduct } from '../entities/subproduct.entity';
 import { Repository } from 'typeorm';
 import { HandleError } from 'src/lib/handle-error.class';
 
-export const normalizeSubProduct = (subProduct: CreateSubProductDto) => {
-    return (
-        {
-            ...subProduct,
-            model: subProduct.model == "" ? "standard" : subProduct.model,
-            color: subProduct.color == "" ? "standard" : subProduct.color,
-            createdBy: new Date(),
-            updatedBy: new Date(),
-        }
-    )
-}
-
-export const normalizeAllSubProducts = (subProducts: CreateSubProductDto[]) => {
-    return subProducts.map( subProd => normalizeSubProduct(subProd) );
-}
-
 @Injectable()
 export class SubproductsService {
 
@@ -47,11 +31,13 @@ export class SubproductsService {
                     }
                 }))
             );
+            
             await this.subPorductRepository.save( subProducts );
+
+            return subProducts;
         } catch (error) {
             HandleError.handleDBExceptions(error);
         }
-        return 'This action adds a new subproduct';
     }
 
     /**
@@ -98,8 +84,6 @@ export class SubproductsService {
      * @returns SubProduct
      */
     async update(id: string, updateSubproductDto: UpdateSubProductDto) {
-        // const { subProducts, ...rest } = updateSubproductDto;
-                
         const productUpdated = await this.subPorductRepository.preload(
             {
                 ...updateSubproductDto,

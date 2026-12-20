@@ -1,6 +1,35 @@
 import { Controller, Post, Body, Patch, Param, ParseUUIDPipe } from '@nestjs/common';
 import { UsersService } from '../services/users.service';
 import { CreateUserDto, LoginUserDto } from '../dto';
+import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Profile, User, UserStatus } from '../entities/user.entity';
+
+function getPropertiesSchema() {
+    return {
+        name: {
+            type: 'string',
+            example: 'Fernando'
+        },
+        email: {
+            type: 'string',
+            example: 'fernando.delacruz@gmail.com'
+        },
+        status: {
+            type: 'string',
+            enum: Object.values(UserStatus),
+            example: UserStatus.ACTIVE,
+        },
+        profile: {
+            type: 'string',
+            enum: Object.values(Profile),
+            example: Profile.USER,
+        },
+        token: {
+            type: 'string',
+            example: 'eyJhbGciOiJIUzI1NiIs...'
+        }
+    }
+}
 
 @Controller('auth')
 export class AuthController {
@@ -15,6 +44,13 @@ export class AuthController {
      * @returns True o false con la disponibilidad de usar el email enviado
      */
     @Post('checkemail')
+    
+    @ApiOperation({
+        summary: 'Comprobar disponibilidad del email',
+        description: 'Verifica que un email no haya sido registrado antes y esté disponible.',
+    })
+    @ApiResponse( { status: 201, description: 'Check available email', type: Boolean } )
+
     checkEmail(
         @Body() { email = '' }: Partial<LoginUserDto>
     ) {
@@ -28,6 +64,14 @@ export class AuthController {
      * @returns Data (parcial) del usuario registrado
      */
     @Post('register')
+
+    @ApiOperation({
+        summary: 'Registro de un usuario',
+        description: 'Registro de un usuario.',
+    })
+    @ApiResponse( { status: 201, description: 'User has been registered', type: User } )
+    @ApiBody( { type: CreateUserDto } )
+
     register(
         @Body() createUserDto: CreateUserDto
     ) {
@@ -41,6 +85,21 @@ export class AuthController {
      * @returns Data (parcial) del usuario y token
      */
     @Post('login')
+
+    @ApiOperation({
+        summary: 'Iniciar sesión como usuario',
+        description: 'Iniciar sesión como usuario.',
+    })
+    @ApiResponse( 
+        { status: 201, 
+            description: 'User is login', 
+            schema: {
+                type: 'object',
+                properties: getPropertiesSchema()
+            } 
+        })
+    @ApiBody( { type: LoginUserDto } )
+
     login(
         @Body() loginUserDto: LoginUserDto
     ) {
@@ -54,6 +113,14 @@ export class AuthController {
      * @returns Data (parcial) del usuario
      */
     @Patch('activate/:code')
+
+    @ApiOperation({
+        summary: 'Activación de un usuario',
+        description: 'Activación de un usuario.',
+    })
+    @ApiResponse( { status: 201, description: 'User has been activated', type: User } )
+    @ApiBody( { type: CreateUserDto } )
+
     activate(
         @Param('code', ParseUUIDPipe) code: string
     ) {

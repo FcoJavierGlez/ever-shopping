@@ -7,6 +7,7 @@ import { Favorite } from "src/favorites/entities/favorite.entity";
 import { Cart } from "src/carts/entities/cart/cart.entity";
 import { Order } from "src/orders/entities/order.entity";
 import { Review } from "src/reviews/entities/review.entity";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 export enum UserStatus {
     PENDING = "Pending",
@@ -29,23 +30,59 @@ export enum Profile {
 @Entity()
 export class User {
 
+    @ApiProperty(
+        {
+            example: "550e8400-e29b-41d4-a716-446655440000"
+        }
+    )
     @PrimaryGeneratedColumn('uuid')
     id!: string;
     
+    @ApiProperty(
+        {
+            example: "Fernando"
+        }
+    )
     @Column('text')
     name!: string;
 
+    @ApiProperty(
+        {
+            example: "De la Cruz"
+        }
+    )
     @Column('text')
     surname!: string;
 
+    @ApiProperty(
+        {
+            uniqueItems: true,
+            example: "fernando.delacruz@gmail.com"
+        }
+    )
     @Column('text', {
         unique: true
     })
     email!: string;
 
+    @ApiProperty(
+        {
+            minimum: 6,
+            maximum: 32,
+            description: "The password must have a Uppercase, lowercase letter and a number. MinLength 6 and MaxLength 32",
+            example: "g2h4TpqS2X0z"
+        }
+    )
     @Column('text')
     password!: string;
 
+    @ApiProperty(
+        {
+            type: String,
+            enum: Object.values(UserStatus),
+            default: UserStatus.PENDING
+        }
+    )
     @Column(
         {
             type: 'enum',
@@ -55,6 +92,13 @@ export class User {
     )
     status?: UserStatus;
 
+    @ApiProperty(
+        {
+            enum: Object.values(Gender),
+            nullable: true,
+            default: null
+        }
+    )
     @Column(
         {
             type: 'enum',
@@ -64,6 +108,14 @@ export class User {
     )
     gender?: Gender | null;
 
+    @ApiProperty(
+        {
+            enum: Profile,
+            isArray: true,
+            default: Profile.USER,
+            example: [Profile.USER, Profile.MANAGEMENT]
+        }
+    )
     @Column(
         {
             type: 'enum',
@@ -74,11 +126,27 @@ export class User {
     )
     profile?: Profile[];
     
+    @ApiPropertyOptional(
+        {
+            type: Date,
+            nullable: true,
+            default: null,
+            example: new Date()
+        }
+    )
     @Column('timestamp', {
         default: null
     })
     birthday?: Date | null;
 
+    @ApiPropertyOptional(
+        {
+            type: Date,
+            nullable: true,
+            default: null,
+            example: new Date()
+        }
+    )
     @Column('timestamp', {
         default: null
     })

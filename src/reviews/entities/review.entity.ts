@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { User } from 'src/auth/entities/user.entity';
 import { Product } from 'src/products/entities/product.entity';
 import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
@@ -5,6 +6,11 @@ import { BeforeInsert, BeforeUpdate, Column, Entity, JoinColumn, ManyToOne, Prim
 @Entity()
 @Unique(['user', 'product'])
 export class Review {
+    @ApiProperty(
+        {
+            example: "e2124d9e-a304-4975-821e-1cab7fcd50ed"
+        }
+    )
     @PrimaryGeneratedColumn('uuid')
     id!: string;
 
@@ -24,9 +30,25 @@ export class Review {
     @JoinColumn({ name: 'productId' })
     product!: Product;
 
+    @ApiProperty(
+        {
+            type: Number,
+            description: "Número entero de rango 1-5",
+            minimum: 1,
+            maximum: 5,
+            example: 4
+        }
+    )
     @Column('int')
     value!: number;
 
+    @ApiProperty(
+        {
+            type: String,
+            description: "Comentario del producto",
+            example: "Producto de gran calidad, mucho mejor de lo esperado!! Volvería comprarlo"
+        }
+    )
     @Column('text')
     comment!: string;
 
@@ -36,6 +58,13 @@ export class Review {
     })
     images?: string[];
 
+    @ApiPropertyOptional(
+        {
+            type: String,
+            isArray: true,
+            description: "Array de imágenes del producto recibido"
+        }
+    )
     @Column('timestamp')
     createdAt?: Date;
 

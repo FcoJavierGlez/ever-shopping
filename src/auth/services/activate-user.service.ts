@@ -5,8 +5,6 @@ import { HandleError } from 'src/lib/handle-error.class';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActivateUser } from '../entities/activate-user.entity';
 import { Repository } from 'typeorm';
-import { UsersService } from './users.service';
-import { UserStatus } from '../entities/user.entity';
 
 @Injectable()
 export class ActivateUserService {

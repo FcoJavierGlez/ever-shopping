@@ -4,7 +4,6 @@ import { UpdateProductDto } from '../dto/product/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from '../entities/product.entity';
 import { ArrayOverlap, Between, MoreThanOrEqual, Not, Repository } from 'typeorm';
-import { Suggest } from '../controllers/products.controller';
 import { HandleError } from 'src/lib/handle-error.class';
 
 @Injectable()
@@ -146,23 +145,34 @@ export class ProductsService {
      * Devuelve una lista de productos sugereridos a partir del array de tags de un producto concreto 
      * así como su ID para evitar sugerir el producto mismo del que se recibe el array de tags
      * 
-     * @param suggest Objeto que contiene el id del producto y el array de tags { id: string; tags: string[]; }
+     * @param productID ID del producto a partir del cual se quiere obtener sugerencias usando sus tags
      * @returns Product[]
      */
-    async suggestions(suggest: Suggest) {
-        const { id, tags } = suggest;
+    async suggestions(productID: string) {
         try {
-            const product = await this.productRepository.find( 
+            const product = await this.productRepository.findOne(
                 {
                     where: {
-                        id: Not( id ),
-                        tags: ArrayOverlap( tags )
+                        id: productID
+                    }
+                }
+            );
+
+            if (!product)
+                return [];
+
+            const products = await this.productRepository.find( 
+                {
+                    where: {
+                        id: Not( productID ),
+                        tags: ArrayOverlap( product.tags! )
                     },
                     take: 30,
                 }
                 
             );
-            return product;
+
+            return products;
         } catch (error) {
             HandleError.handleDBExceptions(error);
         }

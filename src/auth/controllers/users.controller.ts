@@ -3,19 +3,29 @@ import { UsersService } from '../services/users.service';
 import { UpdateUserDto } from '../dto';
 import { Profile, User, UserStatus } from '../entities/user.entity';
 import { Auth, GetUser } from '../decorators';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('users')
 export class UsersController {
     constructor(private readonly usersService: UsersService) {}
 
     /**
-     * Ruta para Obtener la lista completa de usuarios (solo Admin)
+     * Ruta para obtener la lista completa de usuarios (solo Admin)
      */
     @Get()
     @Auth( Profile.ADMIN )
+
+    @ApiOperation({
+        summary: 'Obtiene toda la lista de usuarios',
+        description: 'Obtiene toda la lista de usuarios. (Requiere autenticación mediante token JWT y autorización con perfil "Admin")',
+    })
+    @ApiResponse( { status: 201, description: 'Get all users', type: [User] } )
+    @ApiBearerAuth()
+
     findAll() {
         return this.usersService.findAll();
     }
+
 
     /**
      * Obtener un usuario. Podrá ser obtenido por el propio usuario o por un Admin
@@ -26,6 +36,14 @@ export class UsersController {
      */
     @Get(':id')
     @Auth( Profile.USER )
+
+    @ApiOperation({
+        summary: 'Obtiene la información de un usuario',
+        description: 'Obtiene la información de un usuario. (Requiere autenticación mediante token JWT y autorización con perfil "User")',
+    })
+    @ApiResponse( { status: 201, description: 'Get one user', type: User } )
+    @ApiBearerAuth()
+
     findOne(
         @Param('id', ParseUUIDPipe) id: string,
         @GetUser() user: User
@@ -34,6 +52,7 @@ export class UsersController {
             return this.usersService.findOne(id);
         throw new UnauthorizedException("Permission denied");
     }
+
 
     /**
      * Actualiza un usuario concreto. Esta acción podrá ser realizada por el propio usuario
@@ -46,6 +65,15 @@ export class UsersController {
      */
     @Patch(':id')
     @Auth( Profile.USER )
+
+    @ApiOperation({
+        summary: 'Actualiza la información de un usuario',
+        description: 'Actualiza la información de un usuario. (Requiere autenticación mediante token JWT y autorización con perfil "User")',
+    })
+    @ApiResponse( { status: 201, description: 'Update user', type: User } )
+    @ApiBody( { type: UpdateUserDto } )
+    @ApiBearerAuth()
+
     update(
         @Param('id', ParseUUIDPipe) id: string, 
         @GetUser() user: User,
@@ -54,11 +82,5 @@ export class UsersController {
         if ( user.id == id || user.profile?.includes( Profile.ADMIN ) )
             return this.usersService.update(id, updateUserDto, user);
         throw new UnauthorizedException("Permission denied");
-    }
-
-    @Delete(':id')
-    remove(@Param('id', ParseUUIDPipe) id: string) {
-        //return this.usersService.remove(id);
-        return 'Pending to do';
     }
 }
