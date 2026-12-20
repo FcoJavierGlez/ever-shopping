@@ -3,7 +3,7 @@
 </p>
 
 
-![Version](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/FcoJavierGlez/ever-shopping/main/package.json&query=$.version&label=version&color=blue)
+![Version](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/FcoJavierGlez/ever-shopping/main/package.json&query=$.version&label=version&color=brightgreen)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
@@ -17,7 +17,9 @@
 Ever-Shopping es la demo de un E-commerce API-REST realizado con NestJS, Docker, PostgreSQL, JWT, NodeMailer y documentado con Swagger.
 
 
-## Author: [Francisco Javier González Sabariego](https://fcojavierglez.github.io/portfolio/)
+## Author:
+* [Portfolio - FcoJavierGlez](https://fjgonzalez.dev/)
+* [LinkdIn - FcoJavierGlez](https://www.linkedin.com/in/fjgonzalez-developer/)
 
 
 ## Instalación:
